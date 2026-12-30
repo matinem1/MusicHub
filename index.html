@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090912"><link rel="manifest" href="manifest.webmanifest">
+<title>MusicHub | دنیای موسیقی</title>
+<style>
+:root{--bg:#090912;--panel:#131321;--panel2:#1b1a2c;--line:#2c2942;--muted:#a5a1b9;--purple:#9b7bff;--pink:#ed76c8;--white:#f8f6ff}
+*{box-sizing:border-box}html{overflow-x:hidden}body{overflow-x:hidden;margin:0;background:radial-gradient(ellipse at 85% -10%,#34215a 0,transparent 36%),radial-gradient(ellipse at 0% 40%,#171a38 0,transparent 32%),var(--bg);color:var(--white);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;color:inherit}.wrap{max-width:1080px;margin:auto;padding:0 18px 130px}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;letter-spacing:-.5px}.logo{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#a17bff,#e36bc4);font-size:23px;box-shadow:0 7px 25px #9b7bff44}
+.admin-open{border:1px solid #ffffff20;background:#ffffff0b;padding:10px 15px;border-radius:12px;font-size:12px}
+.hero{margin:25px 0 23px;border:1px solid #ffffff17;border-radius:25px;overflow:hidden;position:relative;background:linear-gradient(115deg,#251b45,#17152c 58%,#241a37);padding:26px 24px;min-height:190px}
+.hero:after{content:"♫";position:absolute;left:8%;top:-45px;font-size:220px;color:#ffffff0b;transform:rotate(-13deg);pointer-events:none}
+.eyebrow{font-size:11px;color:#d3baff;margin-bottom:12px}.hero h1{font-size:clamp(23px,5vw,36px);line-height:1.5;margin:0 0 7px;max-width:570px}.hero p{color:#c4bfd5;font-size:13px;line-height:2;margin:0;max-width:520px}
+.searchrow{display:flex;gap:10px;margin:18px 0 24px}.searchbox{flex:1;display:flex;align-items:center;gap:9px;background:#141421;border:1px solid var(--line);border-radius:14px;padding:0 14px}.searchbox input{width:100%;background:none;border:0;outline:0;color:white;padding:14px 0;font-size:13px}.searchbox span{color:#a99acb}.clear{background:#242238;border:1px solid var(--line);border-radius:14px;padding:0 15px;font-size:12px}
+.sectionhead{display:flex;align-items:end;justify-content:space-between;margin:26px 2px 13px}.sectionhead h2{font-size:18px;margin:0}.sectionhead small{color:var(--muted);font-size:11px}
+.genrebar{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 9px;margin:0 0 7px;scrollbar-width:thin;scrollbar-color:#51436f transparent}.genre-chip{flex:0 0 auto;border:1px solid #ffffff1b;background:#171625;color:#c9c2d9;border-radius:999px;padding:9px 14px;font-size:11px;transition:.18s}.genre-chip.active{background:linear-gradient(120deg,#805ee7,#a35bd2);border-color:transparent;color:#fff;box-shadow:0 5px 16px #805ee733}.genre-chip:focus-visible{outline:2px solid #c8aaff;outline-offset:2px}.latest-section{margin-top:24px}.latest-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.latest-grid .card{padding:9px}.latest-grid .cover{height:105px}.latest-grid .meta{padding:9px 2px 5px}.genre-label{display:inline-block;margin-top:7px;color:#cbb6ff;background:#9b7bff18;border:1px solid #9b7bff30;border-radius:20px;padding:4px 8px;font-size:9px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.card{background:linear-gradient(160deg,#191827,#11111c);border:1px solid #ffffff12;border-radius:19px;padding:12px;min-width:0;transition:.2s}.card:hover{border-color:#9b7bff66;transform:translateY(-2px)}
+.cover{height:150px;border-radius:13px;overflow:hidden;display:grid;place-items:center;position:relative;background:linear-gradient(135deg,#45306c,#222a4c 60%,#9b5b91);font-size:44px}.cover img{width:100%;height:100%;object-fit:cover}.cover:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#0006)}
+.meta{padding:12px 2px 7px}.meta strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta small{display:block;color:var(--muted);font-size:11px;margin-top:7px}
+.actions{display:flex;gap:8px}.actions button{flex:1;border:1px solid #ffffff17;border-radius:11px;padding:10px 5px;font-size:11px;background:#242238}.actions .play{background:linear-gradient(120deg,#805ee7,#a35bd2);border:0;font-weight:bold}.actions .save-offline{background:#242b36;border-color:#58627a;color:#d8e6ff}
+.empty{grid-column:1/-1;text-align:center;padding:35px 18px;border:1px dashed #51466e;border-radius:18px;color:var(--muted);line-height:2;font-size:13px}
+.player{display:none;position:fixed;z-index:50;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 20px));background:linear-gradient(125deg,rgba(35,29,58,.98),rgba(17,17,30,.98));border:1px solid #9a7bdb99;border-radius:23px;padding:13px 15px 12px;box-shadow:0 18px 55px #000b,0 0 28px #9b7bff20;backdrop-filter:blur(24px)}
+.player.active{display:block;animation:playerIn .22s ease-out}@keyframes playerIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+.playerhead{display:flex;align-items:center;gap:11px;justify-content:space-between}.track-now{display:flex;align-items:center;gap:10px;min-width:0}.mini-cover{width:45px;height:45px;flex:0 0 45px;border-radius:14px;background:linear-gradient(135deg,#8965e9,#d66ab7);display:grid;place-items:center;font-size:21px;overflow:hidden;box-shadow:0 5px 17px #9b7bff33}.mini-cover img{width:100%;height:100%;object-fit:cover}.track-label{min-width:0}.playerhead strong{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}.playerhead small{font-size:10px;color:#b9a7e9;display:block;margin-top:4px}.player-tools{display:flex;align-items:center;gap:7px}.player-tag{font-size:9px;color:#e5d8ff;border:1px solid #8e73c766;background:#8e73c722;padding:6px 9px;border-radius:20px;white-space:nowrap}.close-player{width:29px;height:29px;border:1px solid #ffffff20;background:#ffffff0b;border-radius:50%;font-size:15px;line-height:1}.progress-wrap{display:flex;align-items:center;gap:9px;margin-top:11px}.time{font-size:9px;color:#aaa4bd;min-width:31px;text-align:center;font-variant-numeric:tabular-nums}.seek{appearance:none;-webkit-appearance:none;flex:1;height:5px;border-radius:20px;background:linear-gradient(90deg,#b38aff 0%,#b38aff var(--progress,0%),#514765 var(--progress,0%),#514765 100%);outline:none;cursor:pointer}.seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid #a77cff;box-shadow:0 0 0 3px #a77cff25}.seek::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:#fff;border:3px solid #a77cff}.player-bottom{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}.round-control{border:0;background:transparent;color:#d9d0ed;font-size:17px;width:32px;height:30px;border-radius:50%}.main-control{width:39px;height:39px;border:0;border-radius:50%;background:linear-gradient(135deg,#a17cff,#d16bc2);color:white;font-size:17px;box-shadow:0 5px 18px #9b7bff55}.player-hint{font-size:9px;color:#8f88a4;margin-right:auto}
+
+.admin{display:none;margin:28px 0 0;background:#171625;border:1px solid #66518a;border-radius:20px;padding:17px}.admin.show{display:block}.admin h2{font-size:17px;margin:0 0 7px}.admin p{font-size:11px;color:var(--muted);line-height:1.9;margin:0 0 14px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:7px;font-size:11px;color:#c9c3d8}.field input{width:100%;min-width:0;border:1px solid var(--line);background:#10101b;border-radius:11px;padding:12px;color:#fff;font-size:12px}.field input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}.file-picker{display:flex;align-items:center;gap:10px;border:1px dashed #75639e;background:linear-gradient(120deg,#211b35,#151421);border-radius:13px;padding:12px;color:#e8ddff;cursor:pointer;min-height:48px}.file-picker b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#9b7bff26;color:#d9c8ff;font-size:17px}.file-picker span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-picker:focus-within{outline:2px solid #b99aff;outline-offset:2px}.file-picker em{font-style:normal;color:#a8a1bb;font-size:10px;margin-right:auto}.wide{grid-column:1/-1}.submit{background:linear-gradient(120deg,#805ee7,#b65bc7);border:0;border-radius:12px;padding:13px;font-weight:bold}
+.library-section{display:none;margin:28px 0 8px}.library-section.show{display:block}.library-section .sectionhead{margin-top:0}.library-note{font-size:11px;color:var(--muted);line-height:1.9;margin:-4px 2px 12px}.library-card-actions{display:flex;gap:8px}.library-card-actions button{flex:1;border:1px solid #ffffff20;background:#242238;border-radius:10px;padding:9px 5px;font-size:10px}.library-card-actions .offline-play{background:linear-gradient(120deg,#805ee7,#a35bd2);border:0}.library-card-actions .remove-saved{background:#34202e;border-color:#673c55}.file-picker input:focus-visible+.file-picker{outline:2px solid #b99aff}.foot{color:#77748d;text-align:center;font-size:10px;margin:30px 0 0}
+.auth-backdrop{display:none;position:fixed;inset:0;z-index:200;overflow-y:auto;background:#05050bd9;backdrop-filter:blur(8px);padding:18px;align-items:center;justify-content:center}.auth-backdrop.show{display:flex}.authbox{width:min(420px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(150deg,#211b35,#11111d);border:1px solid #7961a8;border-radius:23px;padding:21px;box-shadow:0 25px 90px #000b}.auth-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.auth-top h2{font-size:18px;margin:0}.auth-close{border:1px solid #ffffff20;background:#ffffff0b;border-radius:10px;padding:7px 11px}.auth-tabs{display:flex;gap:7px;margin:17px 0}.auth-tabs button{flex:1;padding:10px;border:1px solid #ffffff18;background:#ffffff08;border-radius:11px;font-size:12px}.auth-tabs button.active{background:#805ee744;border-color:#a98cff}.auth-fields{display:grid;gap:10px}.auth-fields input{width:100%;border:1px solid var(--line);background:#10101b;border-radius:11px;padding:13px;color:white;outline:none}.auth-submit{width:100%;margin-top:13px;background:linear-gradient(120deg,#805ee7,#b65bc7);border:0;border-radius:12px;padding:13px;font-weight:bold}.auth-note{font-size:10px;color:#aaa4bc;line-height:1.9;margin-top:12px}.auth-error{color:#ff9bc5;font-size:11px;min-height:17px;margin-top:8px}
+@media(max-width:680px){header{min-width:0;gap:8px}.brand{min-width:0;gap:7px}.admin-open{padding:9px 10px;white-space:nowrap}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.latest-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.latest-grid .cover{height:115px}.cover{height:125px}.wrap{padding-inline:13px}.hero{padding:22px 18px}.hero:after{left:-3%;font-size:175px}.brand{font-size:18px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.cover{height:105px}.card{padding:9px}.actions{flex-direction:column;gap:5px}.actions button{padding:9px}}
+
+/* اعلان‌های زیبا */
+.toast{position:fixed;z-index:150;top:max(16px,env(safe-area-inset-top));left:50%;transform:translate(-50%,-18px);width:min(420px,calc(100% - 28px));display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid #a98cff66;border-radius:17px;background:linear-gradient(120deg,rgba(43,32,70,.97),rgba(20,19,34,.98));box-shadow:0 16px 50px #0009,0 0 25px #9b7bff22;opacity:0;visibility:hidden;transition:.25s;pointer-events:none;backdrop-filter:blur(18px)}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toast-icon{width:37px;height:37px;flex:0 0 37px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#8c68ed,#d56bc1);font-size:19px}
+.toast strong{display:block;font-size:12px;margin-bottom:4px}.toast small{display:block;color:#c7bfdc;font-size:10px;line-height:1.7}
+.admin-open.logged{border-color:#9b7bff77;background:linear-gradient(120deg,#805ee733,#d56bc122);color:#e8ddff}
+.admin-nav{display:none;border:1px solid #9b7bff66;background:linear-gradient(120deg,#805ee733,#d56bc122);padding:10px 14px;border-radius:12px;font-size:12px;color:#eadfff}
+.admin-nav.show{display:inline-flex;align-items:center;gap:7px}
+.admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.admin-head h2{margin:0}.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}.admin-tabs button{border:1px solid #ffffff20;background:#211e32;border-radius:11px;padding:10px 14px;font-size:11px}.admin-tabs button.active{background:linear-gradient(120deg,#805ee7,#a35bd2);border-color:transparent}.admin-tools{display:flex;gap:9px;margin-bottom:12px}.admin-tools input{flex:1;min-width:0;border:1px solid var(--line);background:#10101b;border-radius:11px;padding:11px;color:#fff;font-size:12px}.admin-list{display:grid;gap:8px}.admin-song{display:flex;align-items:center;gap:10px;padding:10px;background:#10101b;border:1px solid #ffffff12;border-radius:13px}.admin-song-info{flex:1;min-width:0}.admin-song-info strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.admin-song-info small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.admin-song-actions{display:flex;gap:6px}.admin-song-actions button{border:1px solid #ffffff20;background:#252238;border-radius:9px;padding:8px 10px;font-size:10px}.admin-song-actions .danger{background:#3a2034;border-color:#673c55}.admin-form-wrap{display:none}.admin-form-wrap.show{display:block}.admin-section-note{font-size:11px;color:var(--muted);line-height:1.9;margin:0 0 14px}
+
+.cover,.cover img,.mini-cover,.mini-cover img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cover img,.mini-cover img{pointer-events:none;-webkit-user-drag:none;user-drag:none}
+
+
+/* Menu, dedicated library and admin pages */
+.menu-wrap{position:static;flex:0 0 auto}.menu-btn{width:42px;height:42px;flex:0 0 42px;border:1px solid #ffffff20;background:#ffffff0b;border-radius:13px;font-size:21px;display:grid;place-items:center}.menu-pop{display:none;position:fixed;z-index:9999;top:calc(env(safe-area-inset-top,0px) + 84px);right:max(13px,calc((100vw - 1080px)/2 + 18px));width:min(260px,calc(100vw - 26px));max-width:calc(100vw - 26px);max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain;padding:8px;background:#1a1829;border:1px solid #594875;border-radius:17px;box-shadow:0 18px 55px #000b;isolation:isolate}.menu-pop.show{display:grid;gap:5px}.menu-pop button{border:0;background:transparent;text-align:right;padding:13px 12px;border-radius:11px;font-size:12px;color:#eee9fb}.menu-pop button:hover{background:#ffffff12}.menu-pop .menu-sep{height:1px;background:#ffffff16;margin:3px}
+.page-view{display:none}.page-view.show{display:block}.page-top{display:flex;align-items:center;gap:12px;margin:22px 0 17px}.back-btn{border:1px solid #ffffff20;background:#ffffff0b;border-radius:12px;padding:10px 13px;font-size:12px}.page-top h1{font-size:21px;margin:0}.page-top p{font-size:10px;color:var(--muted);margin:5px 0 0}
+.library-hero{position:relative;overflow:hidden;border-radius:23px;padding:20px;background:linear-gradient(125deg,#47336d,#252345 55%,#172b3b);border:1px solid #ffffff20;margin-bottom:16px}.library-hero:after{content:"♫";position:absolute;left:15px;top:-35px;font-size:145px;color:#ffffff0b}.library-hero-row{display:flex;align-items:center;gap:15px;position:relative;z-index:1}.library-art{width:82px;height:82px;border-radius:18px;background:linear-gradient(135deg,#d18bdb,#6d67bf);display:grid;place-items:center;font-size:37px;box-shadow:0 9px 25px #0005}.library-hero h2{font-size:19px;margin:0 0 8px}.library-hero p{font-size:11px;color:#ded6f0;margin:0;line-height:1.8}.library-summary{display:flex;align-items:center;justify-content:space-between;margin-top:18px;position:relative;z-index:1}.library-summary strong{font-size:12px}.library-summary small{font-size:10px;color:#d0c4e7}.library-play-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.library-playall,.library-shuffle{border:0;border-radius:22px;background:#fff;color:#33234e;padding:9px 13px;font-size:11px;font-weight:bold}.library-shuffle{background:#35294f;color:#eee5ff;border:1px solid #ffffff25}
+.library-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 2px 10px}.library-toolbar h3{font-size:15px;margin:0}.library-toolbar span{font-size:10px;color:var(--muted)}.library-search{width:100%;margin-bottom:10px;background:#141421;border:1px solid var(--line);border-radius:13px;padding:12px;color:#fff;font-size:12px;outline:none}.library-list{display:grid;gap:7px}.library-row{display:flex;align-items:center;gap:11px;padding:9px;background:#151523;border:1px solid #ffffff10;border-radius:14px;min-width:0}.library-row-art{width:51px;height:51px;flex:0 0 51px;border-radius:11px;overflow:hidden;background:linear-gradient(135deg,#5b447e,#273b5b);display:grid;place-items:center;font-size:20px}.library-row-art img{width:100%;height:100%;object-fit:cover}.library-row-info{flex:1;min-width:0}.library-row-info strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.library-row-info small{display:block;font-size:10px;color:var(--muted);margin-top:5px}.library-row-actions{display:flex;align-items:center;gap:5px}.library-row-actions button{width:34px;height:34px;border-radius:50%;border:1px solid #ffffff18;background:#252238;font-size:12px}.library-row-actions .row-play{background:linear-gradient(135deg,#9b7bff,#d16bc2);border:0}.library-row-actions .row-delete{color:#e7a9c5}
+.admin-page{padding-bottom:35px}.admin-page .admin{display:block;margin:0;background:linear-gradient(150deg,#171625,#10101b);min-height:65vh}.admin-page .page-top{margin-top:24px}.admin-page header{margin-bottom:0}body.admin-page .hero,body.admin-page .searchrow,body.admin-page #libraryPage,body.admin-page .latest-section,body.admin-page .wrap>.sectionhead,body.admin-page #genreBar,body.admin-page #tracks,body.admin-page .foot{display:none!important}body.library-page .hero,body.library-page .searchrow,body.library-page .latest-section,body.library-page .wrap>.sectionhead,body.library-page #genreBar,body.library-page #tracks,body.library-page #adminPage,body.library-page .foot{display:none!important}
+@media(max-width:680px){.library-summary{align-items:flex-start;flex-direction:column;gap:12px}.library-play-actions{justify-content:flex-start}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.latest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cover{height:130px}.library-hero{padding:16px}.library-art{width:70px;height:70px}.library-row-actions{gap:3px}.library-row-actions button{width:31px;height:31px}}
+
+/* ===== themes ===== */
+:root,[data-theme=dark]{--bg:#0d0d14;--surface:#181822;--surface2:#242433;--white:#f4f3fa;--muted:#a3a1b5;--line:#ffffff17;--a1:#7c5cf0;--a2:#c455b8;--hero:linear-gradient(120deg,#2a1f52,#3a1d45);--glow:#2c1d52;color-scheme:dark}
+[data-theme=light]{--bg:#f5f6fb;--surface:#ffffff;--surface2:#eceef7;--white:#1c1b29;--muted:#636178;--line:#1c1b2918;--a1:#5b46d9;--a2:#a63f9e;--hero:linear-gradient(120deg,#e4deff,#fbe0f1);--glow:#e6e0ff;color-scheme:light}
+[data-theme=violet]{--bg:#1d0b36;--surface:#2d1452;--surface2:#40206e;--white:#fdf5ff;--muted:#cdb4e8;--line:#e3b8ff30;--a1:#9a4dff;--a2:#e0479e;--hero:linear-gradient(120deg,#6a25b8,#b02c85);--glow:#6b21a8;color-scheme:dark}
+body{background:radial-gradient(ellipse at 80% -10%,var(--glow),transparent 45%) fixed,var(--bg);color:var(--white);font-family:Vazirmatn,Tahoma,Arial,sans-serif}
+header{border-color:var(--line);padding-top:env(safe-area-inset-top,0px);height:calc(72px + env(safe-area-inset-top,0px))}
+.logo,.play,.row-play,.main-control,.submit,.auth-submit,.genre-chip.active,.admin-tabs button.active,.offline-play,.toast-icon,.mini-cover{background:linear-gradient(135deg,var(--a1),var(--a2))!important;color:#fff!important;border-color:transparent!important}
+.card,.library-row,.admin-song,.searchbox,.library-search,.field input,.field select,#genre,.admin-tools input,.auth-fields input,.authbox,.player,.toast,.admin,.admin-page .admin,.file-picker,.menu-pop{background:var(--surface)!important;color:var(--white)!important;border-color:var(--line)!important}
+.menu-btn,.back-btn,.auth-close,.close-player,.genre-chip,.actions button,.clear,.admin-tabs button,.admin-song-actions button,.library-row-actions button,.auth-tabs button,#cancelEdit,.library-shuffle{background:var(--surface2)!important;color:var(--white)!important;border-color:var(--line)!important}
+.searchbox input,.round-control,.field,.file-picker em,.time,.playerhead small,.toast small,.genre-label,.auth-note,.foot{color:var(--muted)!important}
+.searchbox input,.round-control{color:var(--white)!important}
+.auth-tabs button.active,.admin-song-actions .danger{outline:2px solid var(--a2)}
+.hero{background:var(--hero);border:0}.hero p{color:var(--white);opacity:.8}.hero:after{color:#ffffff30}
+.library-hero{background:var(--hero)}.library-hero p,.library-summary small{color:var(--white)}
+.card{box-shadow:0 6px 20px #00000014}
+.actions .ico{flex:0 0 40px;font-size:17px;padding:0}.actions button{min-height:40px}
+@media(max-width:390px){.actions{flex-direction:row}.actions .ico{flex-basis:32px}}
+.searchrow:has(input:placeholder-shown) .clear{display:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+.menu-pop{top:0;bottom:0;inset-inline-end:0;inset-inline-start:auto;right:auto;left:auto;width:min(290px,84vw);max-height:none;border-radius:0;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 20px;box-shadow:0 0 0 100vmax #0008}
+[dir=rtl] .menu-pop{left:0}[dir=ltr] .menu-pop{right:0}
+.menu-pop.show{align-content:start;gap:7px}.menu-pop button{color:var(--white);text-align:start;min-height:44px}
+.menu-pop .admin-open{background:var(--surface2)}.menu-pop .menu-sep{background:var(--line)}.menu-pop small{color:var(--muted);font-size:11px}
+.drawer-head{display:flex;justify-content:space-between;align-items:center}
+.seg{display:flex;gap:5px}.seg button{flex:1;text-align:center!important;background:var(--surface2)!important;padding:8px 3px!important}.seg button.on{box-shadow:inset 0 0 0 2px var(--a2)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.actions{flex-wrap:wrap;gap:6px}.actions .play{flex:1 0 100%;white-space:nowrap}.actions .ico,.actions button.ico{flex:1}
+.player-tag,.player-hint{display:none}
+.admin-open.logged,.file-picker b,.library-row-actions .row-delete{color:var(--white)!important}
+.seek{background:linear-gradient(90deg,var(--a1) var(--progress,0%),var(--surface2) var(--progress,0%))}
+[dir=ltr] .seek{direction:ltr}.seek{direction:ltr}
+:is([data-theme=light],[data-theme=sakura]) .card,:is([data-theme=light],[data-theme=sakura]) .library-row,:is([data-theme=light],[data-theme=sakura]) .searchbox{box-shadow:0 4px 18px #3b2f8014}
+:is([data-theme=light],[data-theme=sakura]) .cover,:is([data-theme=light],[data-theme=sakura]) .library-row-art{background:linear-gradient(135deg,#d9d1ff,#f8d3ec);color:#5b46d9}
+:is([data-theme=light],[data-theme=sakura]) .cover:after{display:none}
+:is([data-theme=light],[data-theme=sakura]) .hero:after,:is([data-theme=light],[data-theme=sakura]) .library-hero:after{color:#5b46d930}
+:is([data-theme=light],[data-theme=sakura]) .library-hero,:is([data-theme=light],[data-theme=sakura]) .file-picker,:is([data-theme=light],[data-theme=sakura]) .empty{border-color:#5b46d933!important}
+:is([data-theme=light],[data-theme=sakura]) .library-playall{background:#5b46d9;color:#fff}
+:is([data-theme=light],[data-theme=sakura]) .auth-error{color:#b4235a!important}
+.actions button.play,.library-row-actions button.row-play,.admin-tabs button.active{background:linear-gradient(135deg,var(--a1),var(--a2))!important;color:#fff!important;border-color:transparent!important}
+[data-theme=ocean]{--bg:#061a2b;--surface:#0d2a42;--surface2:#143d5c;--white:#eefaff;--muted:#9cc3da;--line:#8fd8ff26;--a1:#0b74d1;--a2:#0a96a0;--hero:linear-gradient(120deg,#0b4f86,#0a6f78);--glow:#0e5a80;color-scheme:dark}
+[data-theme=sunset]{--bg:#220f17;--surface:#351923;--surface2:#4c2531;--white:#fff3ee;--muted:#e0b4ac;--line:#ffb09926;--a1:#d9480f;--a2:#c2255c;--hero:linear-gradient(120deg,#a8380f,#8f1f52);--glow:#7a2a20;color-scheme:dark}
+[data-theme=emerald]{--bg:#071c17;--surface:#0f2c25;--surface2:#174035;--white:#effff8;--muted:#a0ccbc;--line:#8fffd022;--a1:#087f5b;--a2:#2b8a3e;--hero:linear-gradient(120deg,#0b6b4f,#245c2c);--glow:#0f5c45;color-scheme:dark}
+[data-theme=sakura]{--bg:#fff3f7;--surface:#fff;--surface2:#ffe3ed;--white:#3b1526;--muted:#85566a;--line:#c2255c22;--a1:#d6336c;--a2:#9c36b5;--hero:linear-gradient(120deg,#ffd6e6,#f0dcff);--glow:#ffd9e8;color-scheme:light}
+.seg#themes{display:grid;grid-template-columns:1fr 1fr}.menu-pop{overflow-y:auto}
+.track-now{cursor:pointer;flex:1}#shrink{display:none}
+.player-bottom{direction:ltr}.player .round-control,.player .main-control,.close-player{min-width:40px;min-height:40px}
+#repeat{opacity:.45}#repeat[aria-pressed=true]{opacity:1;background:var(--surface2)!important}
+.player.full{inset:0;transform:none;width:100%;border:0!important;border-radius:0;display:flex;flex-direction:column;overflow-y:auto;animation:none;padding:calc(14px + env(safe-area-inset-top,0px)) 24px calc(28px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,color-mix(in srgb,var(--a1) 35%,var(--bg)),var(--bg) 75%)!important}
+.full .playerhead{flex-direction:column-reverse;flex:1;justify-content:flex-end;gap:10px}.full .player-tools{width:100%;justify-content:space-between}.full #shrink{display:block}
+.full .track-now{flex-direction:column;justify-content:center;flex:1;gap:26px;width:100%;text-align:center}
+.full .mini-cover{width:min(78vw,42vh,360px);height:min(78vw,42vh,360px);flex:none;border-radius:28px;font-size:90px;box-shadow:0 24px 60px #0006}
+.full .playerhead strong{font-size:22px;max-width:85vw}.full .playerhead small{font-size:14px;margin-top:8px}
+.full .progress-wrap{margin-top:30px}.full .time{font-size:12px}
+.full .player-bottom{justify-content:space-between;max-width:420px;width:100%;margin:24px auto 0}.full .round-control{font-size:22px}.full .main-control{width:72px;height:72px;font-size:28px}
+#repeat{order:1}#prevTrack{order:2}#togglePlay{order:3}#nextTrack{order:4}#restart{order:5}
+:is([data-theme=light],[data-theme=sakura]) .library-playall{background:var(--a1)}
+#tour{display:none;position:fixed;inset:0;z-index:10000}#tour.show{display:block}
+#spot{position:fixed;border-radius:14px;box-shadow:0 0 0 3px var(--a2),0 0 0 200vmax #000b}
+#tip{position:fixed;left:16px;right:16px;max-width:420px;margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+#tip p{font-size:13px;line-height:2;margin:8px 0 14px;color:var(--muted)}#tip div{display:flex;justify-content:space-between;align-items:center}
+#tip button{min-height:40px;padding:8px 18px;border-radius:11px;border:1px solid var(--line);background:var(--surface2)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap">
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand"><div class="logo">♫</div><span>MusicHub</span></div><div style="display:flex;align-items:center;gap:8px"><div class="menu-wrap"><button class="menu-btn" id="menuToggle" aria-label="باز کردن منو">☰</button><div class="menu-pop" id="menuPop" role="dialog"><div class="drawer-head"><b>منو</b><button id="menuClose" aria-label="بستن منو">✕</button></div><button class="admin-open" id="adminToggle">ورود / ثبت‌نام</button><div class="menu-sep"></div><button id="menuHome">⌂　صفحه اصلی</button><button id="menuLibrary">♫　کتابخانه من</button><div class="menu-sep"></div><button id="menuAdmin" style="display:none">⚙　مدیریت آهنگ‌ها</button><div class="menu-sep"></div><button id="menuGuide">❓ آموزش</button><div class="menu-sep"></div><small>ظاهر برنامه</small><div class="seg" id="themes"><button data-t="dark">🌙 تیره</button><button data-t="light">☀️ روشن</button><button data-t="violet">💜 بنفش</button><button data-t="ocean">🌊 اقیانوس</button><button data-t="sunset">🌅 غروب</button><button data-t="emerald">🌿 زمردی</button><button data-t="sakura">🌸 شکوفه</button></div><small>زبان / Language</small><div class="seg" id="langs"><button data-l="fa">فارسی</button><button data-l="en">English</button></div></div></div></div></header>
+<section class="hero"><h1>موسیقی موردعلاقه‌ات<br>همین‌جاست.</h1><p>آهنگ‌ها را کشف کن، آنلاین گوش بده و نسخه کامل را رایگان دریافت کن.</p></section>
+<div class="searchrow"><label class="searchbox"><span>⌕</span><input id="search" type="search" placeholder="نام آهنگ یا خواننده را جست‌وجو کن..."></label><button class="clear" id="reset" aria-label="پاک‌کردن">✕</button></div>
+<section class="page-view" id="libraryPage"><div class="page-top"><button class="back-btn" id="libraryBack">← بازگشت</button><div><h1>کتابخانه من</h1><p>موسیقی‌های ذخیره‌شده روی این دستگاه</p></div></div><div class="library-hero"><div class="library-hero-row"><div class="library-art">♫</div><div><h2>موسیقی‌های من</h2><p>همیشه همراهت؛ حتی بدون اینترنت</p></div></div><div class="library-summary"><div><strong id="libraryCount">۰ آهنگ</strong><br><small>ذخیره‌شده در این دستگاه</small></div><div class="library-play-actions"><button class="library-playall" id="libraryPlayAll">▶ پخش همه</button><button class="library-shuffle" id="libraryShuffle">⤨ پخش تصادفی</button></div></div></div><input class="library-search" id="librarySearch" type="search" placeholder="جست‌وجو در کتابخانه..."><div class="library-toolbar"><h3>همه آهنگ‌ها</h3><span>ذخیره‌شده‌ها</span></div><div class="library-list" id="libraryTracks"></div></section>
+<section class="latest-section" id="latestSection">
+<div class="sectionhead"><h2>✨ تازه‌های موسیقی</h2><small>جدیدترین اضافه‌شده‌ها</small></div>
+<div class="latest-grid" id="latestTracks"></div>
+</section>
+<div class="sectionhead"><h2>🎧 کشف موسیقی</h2><small id="count">۰ آهنگ</small></div>
+<nav class="genrebar" id="genreBar" aria-label="دسته‌بندی سبک موسیقی"></nav>
+<div class="grid" id="tracks"></div>
+<section class="page-view" id="adminPage"><div class="page-top"><button class="back-btn" id="adminBack">← بازگشت</button><div><h1>مدیریت سایت</h1><p>پنل اختصاصی مدیر MusicHub</p></div></div><section class="admin" id="admin" aria-label="مدیریت سایت">
+<div class="admin-head"><div><h2>مدیریت MusicHub</h2><p class="admin-section-note">آهنگ‌ها را جست‌وجو کن، ویرایش کن یا از کتابخانه حذف کن.</p></div><button class="auth-close" id="adminClose">بستن ×</button></div>
+<div class="admin-tabs"><button id="manageTab" class="active">♫ مدیریت آهنگ‌ها</button><button id="addTab">＋ افزودن آهنگ</button></div>
+<div id="manageView"><div class="admin-tools"><input id="adminSearch" type="search" placeholder="جست‌وجوی آهنگ یا خواننده..."></div><div class="admin-list" id="adminList"></div></div>
+<div class="admin-form-wrap" id="adminFormWrap"><p class="admin-section-note" id="formIntro">اطلاعات آهنگ و فایل‌های آن را وارد کن. کاور و فایل‌ها قابل جایگزینی هستند.</p>
+<div class="form">
+<label class="field">نام آهنگ<input id="title" placeholder="مثلاً شب‌های تهران"></label>
+<label class="field">نام خواننده<input id="artist" placeholder="نام خواننده"></label>
+<label class="field wide">سبک موسیقی<select id="genre" style="width:100%;border:1px solid var(--line);background:#10101b;border-radius:11px;padding:12px;color:#fff;font-size:12px"><option>هیپ‌هاپ</option><option>رپ</option><option>جاز</option><option>پاپ</option><option>راک</option><option>الکترونیک</option><option>آراندبی</option><option>کلاسیک</option><option>سنتی</option><option>سایر</option></select></label>
+<div class="field wide">کاور آهنگ (اختیاری؛ در ویرایش خالی بگذاری کاور قبلی می‌ماند)<label class="file-picker"><b>▧</b><span id="coverFileName">انتخاب تصویر کاور</span><em>تصویر</em><input id="coverFile" type="file" accept="image/*"></label></div>
+<div class="field wide">فایل آهنگ<label class="file-picker"><b>↓</b><span id="fullFileName">انتخاب فایل آهنگ</span><em>صوتی</em><input id="full" type="file" accept="audio/*"></label></div>
+<button class="submit wide" id="add">＋ افزودن آهنگ به سایت</button><button class="wide" id="cancelEdit" style="display:none;border:1px solid #ffffff20;background:#242238;border-radius:12px;padding:12px">لغو ویرایش</button>
+</div></div></section></section>
+<div class="foot">MusicHub • نسخه آزمایشی مرورگر</div>
+</div>
+<div id="tour" role="dialog" aria-modal="true"><div id="spot"></div><div id="tip"><strong id="tourTitle"></strong><p id="tourText"></p><div><button id="tourSkip">رد کردن</button><span id="tourStep" dir="ltr"></span><button id="tourNext" class="submit">بعدی</button></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><div class="toast-icon" id="toastIcon">✓</div><div><strong id="toastTitle">خوش آمدی</strong><small id="toastMessage"></small></div></div>
+<div class="auth-backdrop" id="authBackdrop"><div class="authbox">
+<div class="auth-top"><h2 id="authTitle">ورود به MusicHub</h2><button class="auth-close" id="authClose">بستن</button></div>
+<div class="auth-tabs"><button id="loginTab" class="active">ورود</button><button id="registerTab">ثبت‌نام کاربر</button></div>
+<div class="auth-fields"><input id="authUser" autocomplete="username" placeholder="ایمیل"><input id="authPass" type="password" autocomplete="current-password" placeholder="رمز عبور"></div>
+<button class="auth-submit" id="authSubmit">ورود</button><div class="auth-error" id="authError"></div>
+<div class="auth-note">حساب فقط روی همین دستگاه ذخیره می‌شود.</div>
+</div></div>
+<div class="player" id="player">
+<div class="playerhead"><div class="track-now"><div class="mini-cover" id="miniCover">♫</div><div class="track-label"><strong id="now">یک آهنگ انتخاب کن</strong><small id="playerSub">در حال آماده‌سازی پخش</small></div></div><div class="player-tools"><button class="close-player" id="shrink" aria-label="کوچک کردن پلیر">⌄</button><span class="player-tag">NOW PLAYING</span><button class="close-player" id="closePlayer" aria-label="بستن پلیر">×</button></div></div>
+<div class="progress-wrap"><span class="time" id="currentTime">۰:۰۰</span><input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><span class="time" id="duration">۰:۰۰</span></div>
+<div class="player-bottom"><button class="round-control" id="prevTrack" title="آهنگ قبلی">|◀</button><button class="round-control" id="repeat" title="تکرار آهنگ" aria-pressed="false">🔁</button><button class="round-control" id="restart" title="از ابتدا">↺</button><button class="main-control" id="togglePlay" aria-label="پخش یا توقف">Ⅱ</button><button class="round-control" id="nextTrack" title="آهنگ بعدی">▶|</button><span class="player-hint">پخش‌کننده موسیقی</span></div>
+<audio id="audio" preload="metadata"></audio></div>
+<script>
+const $=id=>document.getElementById(id);
+let songs=[];
+const isAdmin=()=>localStorage.getItem('mh_role')==='admin';
+const DB='musichub-mobile-v2';
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,2);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('songs'))db.createObjectStore('songs',{keyPath:'id'});if(!db.objectStoreNames.contains('library'))db.createObjectStore('library',{keyPath:'id'})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+const SB='https://ujzdepjccqmybwdisxux.supabase.co',SBKEY='sb_publishable_xi5DkgO5M6bEyXReR-3L9g_lJMZoVKQ';
+const getSession=()=>{try{return JSON.parse(localStorage.getItem('mh_session'))}catch{return null}};
+function setSession(d){localStorage.setItem('mh_session',JSON.stringify({a:d.access_token,r:d.refresh_token,exp:Date.now()+d.expires_in*1000}))}
+async function call(path,opt={},token){const r=await fetch(SB+path,{...opt,cache:'no-store',headers:{apikey:SBKEY,...(token?{Authorization:'Bearer '+token}:{}),...(opt.headers||{})}});const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch{}if(!r.ok){const e=new Error('api '+r.status);e.status=r.status;e.data=d;throw e}return d}
+async function api(path,opt={}){let x=getSession();if(x&&Date.now()>x.exp-60000){try{setSession(await call('/auth/v1/token?grant_type=refresh_token',jsonBody({refresh_token:x.r})));x=getSession()}catch(e){if(e.status===400||e.status===401){localStorage.removeItem('mh_session');x=null}else throw e}}return call(path,opt,x&&x.a)}
+const jsonBody=(o,method='POST')=>({method,headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(o)});
+const fileUrl=p=>p?SB+'/storage/v1/object/public/music/'+p:null;
+const toSong=r=>({id:r.id,createdAt:Date.parse(r.created_at),title:r.title,artist:r.artist,genre:r.genre||'سایر',cover:fileUrl(r.cover_path),full:fileUrl(r.full_path),fullName:r.full_name||'',coverPath:r.cover_path,fullPath:r.full_path});
+async function loadSongs(){let out=[],d;do{d=await api('/rest/v1/songs?select=*&order=created_at.desc,id&limit=1000&offset='+out.length);out.push(...d)}while(d.length===1000);return out.map(toSong)}
+async function upload(file){const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');const path=crypto.randomUUID()+'.'+ext;await api('/storage/v1/object/music/'+path,{method:'POST',headers:{'Content-Type':file.type||'application/octet-stream'},body:file});return path}
+async function removeFiles(paths){paths=paths.filter(Boolean);if(paths.length)await api('/storage/v1/object/music',jsonBody({prefixes:paths},'DELETE')).catch(()=>{})}
+async function saveSong(data,old){const row={title:data.title,artist:data.artist,genre:data.genre},added=[];try{if(data.full){row.full_path=await upload(data.full);added.push(row.full_path);row.full_name=data.full.name}if(data.cover){row.cover_path=await upload(data.cover);added.push(row.cover_path)}const d=await api('/rest/v1/songs'+(old?'?id=eq.'+old.id:''),jsonBody(row,old?'PATCH':'POST'));if(!d.length)throw new Error('denied');if(old)await removeFiles([row.full_path&&old.fullPath,row.cover_path&&old.coverPath]);return toSong(d[0])}catch(e){await removeFiles(added);throw e}}
+async function toBlob(src){if(!src||typeof src!=='string')return src||null;const r=await fetch(src);if(!r.ok)throw new Error('fetch '+r.status);return r.blob()}
+async function removeSong(id){const d=await api('/rest/v1/songs?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!d.length)throw new Error('denied');await removeFiles([d[0].full_path,d[0].cover_path]);const db=await openDB();return new Promise((resolve,reject)=>{let tx=db.transaction(['songs','library'],'readwrite');tx.objectStore('songs').delete(id);tx.objectStore('library').getAll().onsuccess=e=>e.target.result.filter(x=>x.songId===id).forEach(x=>tx.objectStore('library').delete(x.id));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function currentUser(){return localStorage.getItem('mh_name')||'guest'}
+async function saveOffline(song){if(!song.full)throw new Error('missing-full-audio');if(navigator.storage&&navigator.storage.persist)try{await navigator.storage.persist()}catch{}const user=currentUser(),entry={id:user+'::'+song.id,user,songId:song.id,title:song.title,artist:song.artist,genre:song.genre||'سایر',cover:await toBlob(song.cover).catch(()=>null),full:await toBlob(song.full),fullName:song.fullName||'',savedAt:Date.now()};const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction('library','readwrite');tx.objectStore('library').put(entry);tx.oncomplete=()=>resolve(entry);tx.onerror=()=>reject(tx.error)})}
+async function loadOffline(){const db=await openDB();return new Promise((resolve,reject)=>{const r=db.transaction('library').objectStore('library').getAll();r.onsuccess=()=>resolve(r.result.filter(x=>x.user===currentUser()));r.onerror=()=>reject(r.error)})}
+async function removeOffline(id){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction('library','readwrite');tx.objectStore('library').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+const objectUrls=new WeakMap();
+function url(blob){if(!blob)return '';if(typeof blob==='string')return blob;if(!objectUrls.has(blob))objectUrls.set(blob,URL.createObjectURL(blob));return objectUrls.get(blob)}
+let toastTimer;
+function notify(title,message,icon='✓'){ $('toastTitle').textContent=title;$('toastMessage').textContent=message;$('toastIcon').textContent=icon;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3600)}
+function updateAccountButton(){
+ const role=localStorage.getItem('mh_role'),name=localStorage.getItem('mh_name');
+ const b=$('adminToggle');b.classList.toggle('logged',!!role);
+ if(role==='admin')b.textContent='مدیر · خروج';
+ else if(role==='user')b.textContent=(name||'حساب کاربری')+' · خروج';
+ else b.textContent='ورود / ثبت‌نام';
+}
+const defaultGenres=['هیپ‌هاپ','رپ','جاز','پاپ','راک','الکترونیک','آراندبی','کلاسیک','سنتی','سایر'];
+let activeGenre='همه';
+function newestFirst(list){return [...list].sort((a,b)=>(Number(b.createdAt)||Number(b.id)||0)-(Number(a.createdAt)||Number(a.id)||0))}
+function makeCard(s,from){
+ const card=document.createElement('article');card.className='card';
+ const cover=document.createElement('div');cover.className='cover';
+ if(s.cover){let im=document.createElement('img');im.src=url(s.cover);im.alt='';im.draggable=false;im.loading='lazy';cover.append(im)}else cover.textContent='♫';
+ const meta=document.createElement('div');meta.className='meta';
+ const title=document.createElement('strong');title.textContent=s.title;
+ const artist=document.createElement('small');artist.textContent=s.artist;
+ const genre=document.createElement('span');genre.className='genre-label';genre.textContent=s.genre||'سایر';
+ meta.append(title,artist,genre);
+ const actions=document.createElement('div');actions.className='actions';
+ const play=document.createElement('button');play.className='play';play.textContent='▶ پخش آنلاین';play.onclick=()=>{const g=x=>x.genre||'سایر';const list=from==='latest'?newestFirst(songs).slice(0,4):newestFirst(songs.filter(x=>g(x)===g(s)));startQueue(list,list.findIndex(x=>x.id===s.id),false)};
+ const down=document.createElement('button');down.textContent='↓';down.className='ico';down.title='دانلود';down.setAttribute('aria-label','دانلود');down.onclick=()=>{if(!s.full){notify('فایل در دسترس نیست','فایل کامل این آهنگ پیدا نشد.','!');return}let a=document.createElement('a');a.href=url(s.full)+'?download='+encodeURIComponent(s.fullName||s.title);a.download=s.fullName||s.title;a.click()};
+ const save=document.createElement('button');save.className='save-offline ico';save.textContent='＋';save.title='افزودن به کتابخانه';save.setAttribute('aria-label','افزودن به کتابخانه');save.onclick=async()=>{if(!localStorage.getItem('mh_role')){notify('ابتدا وارد حساب شو','برای ساخت کتابخانه شخصی وارد حساب کاربری شو.','!');openAuth();return}try{await saveOffline(s);await renderLibrary();notify('ذخیره شد','این آهنگ روی همین دستگاه برای پخش آفلاین آماده است.','↓')}catch(e){notify('ذخیره نشد','فایل کامل این آهنگ موجود نیست یا فضای دستگاه کافی نیست.','!')}};actions.append(play,save,down);card.append(cover,meta,actions);
+
+ return card;
+}
+let offlineQueue=[], offlineHistory=[], currentOfflineEntry=null;
+let nowMedia=null;
+async function mediaInfo(title,artist,cover){
+ nowMedia={title,artist,cover};if(!('mediaSession' in navigator))return;
+ const cur=nowMedia,c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),css=getComputedStyle(document.documentElement);
+ const g=x.createLinearGradient(0,0,512,512);g.addColorStop(0,css.getPropertyValue('--a1').trim());g.addColorStop(1,css.getPropertyValue('--a2').trim());x.fillStyle=g;x.fillRect(0,0,512,512);
+ let img=null;if(cover)try{img=await createImageBitmap(await toBlob(cover))}catch{}
+ if(img){const s=Math.min(img.width,img.height);x.save();x.beginPath();x.roundRect?x.roundRect(28,28,456,456,48):x.rect(28,28,456,456);x.clip();x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,28,28,456,456);x.restore()}
+ else{x.fillStyle='#fff';x.font='240px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('♫',256,266)}
+ if(cur===nowMedia)navigator.mediaSession.metadata=new MediaMetadata({title,artist,album:'MusicHub',artwork:[{src:c.toDataURL('image/png'),sizes:'512x512',type:'image/png'}]});
+}
+async function playOffline(entry, remember=true){mediaInfo(entry.title,entry.artist,entry.cover);if(remember && currentOfflineEntry && currentOfflineEntry.id!==entry.id)offlineHistory.push(currentOfflineEntry);currentOfflineEntry=entry;$('player').classList.add('active');$('now').textContent=entry.title;$('playerSub').textContent=entry.artist+' · آفلاین';$('miniCover').innerHTML='';if(entry.cover){const im=document.createElement('img');im.src=url(entry.cover);im.alt='';im.draggable=false;$('miniCover').append(im)}else $('miniCover').textContent='♫';$('audio').src=url(entry.full);$('audio').currentTime=0;$('togglePlay').textContent='Ⅱ';$('audio').play().catch(()=>{$('togglePlay').textContent='▶';notify('پخش انجام نشد','فرمت فایل صوتی در این مرورگر پشتیبانی نمی‌شود.','!')})}
+let queue=[],qi=0,qOffline=false;
+function startQueue(list,i,offline){queue=[...list];qOffline=offline;playAt(i)}
+function playAt(i){qi=(i+queue.length)%queue.length;const s=queue[qi];if(qOffline){playOffline(s,false);return}
+ mediaInfo(s.title,s.artist,s.cover);$('player').classList.add('active');$('now').textContent=s.title;$('playerSub').textContent=s.artist;$('miniCover').innerHTML='';
+ if(s.cover){const im=document.createElement('img');im.src=url(s.cover);im.alt='';im.draggable=false;$('miniCover').append(im)}else $('miniCover').textContent='♫';
+ $('audio').src=url(s.full||s.demo);$('audio').play().catch(()=>{$('togglePlay').textContent='▶'})}
+async function renderLibrary(){
+ const grid=$('libraryTracks');
+ if(!localStorage.getItem('mh_role')){grid.innerHTML='<div class="empty">برای دیدن کتابخانه شخصی ابتدا وارد حساب کاربری شو.</div>';$('libraryCount').textContent='۰ آهنگ';return}
+ try{const list=(await loadOffline()).sort((a,b)=>b.savedAt-a.savedAt);$('libraryCount').textContent=list.length+' آهنگ';grid.innerHTML='';if(!list.length){grid.innerHTML='<div class="empty">کتابخانه‌ات هنوز خالی است.<br>از کارت آهنگ‌ها گزینه «کتابخانه من» را بزن تا آهنگ روی دستگاه ذخیره شود.</div>';return}const q=($('librarySearch').value||'').trim().toLocaleLowerCase('fa');const filtered=list.filter(x=>(x.title+' '+x.artist+' '+x.genre).toLocaleLowerCase('fa').includes(q));if(!filtered.length){grid.innerHTML='<div class="empty">نتیجه‌ای پیدا نشد.</div>';return}filtered.forEach(entry=>{const row=document.createElement('article');row.className='library-row';const cover=document.createElement('div');cover.className='library-row-art';if(entry.cover){const im=document.createElement('img');im.src=url(entry.cover);im.alt='';im.draggable=false;cover.append(im)}else cover.textContent='♫';const info=document.createElement('div');info.className='library-row-info';const title=document.createElement('strong');title.textContent=entry.title;const artist=document.createElement('small');artist.textContent=entry.artist+' · '+entry.genre;info.append(title,artist);const actions=document.createElement('div');actions.className='library-row-actions';const play=document.createElement('button');play.className='row-play';play.textContent='▶';play.title='پخش آفلاین';play.onclick=()=>startQueue(filtered,filtered.indexOf(entry),true);const remove=document.createElement('button');remove.className='row-delete';remove.textContent='🗑';remove.title='حذف از کتابخانه';remove.onclick=async()=>{if(!confirm('این آهنگ از کتابخانه آفلاین حذف شود؟'))return;await removeOffline(entry.id);renderLibrary();notify('حذف شد','آهنگ از کتابخانه شخصی حذف شد.','✓')};actions.append(play,remove);row.append(cover,info,actions);grid.append(row)})}catch(e){grid.innerHTML='<div class="empty">بارگذاری کتابخانه با خطا روبه‌رو شد.</div>'}
+}
+function render(){
+ renderLibrary();
+ const q=$('search').value.trim().toLocaleLowerCase('fa');
+ const searched=songs.filter(s=>(s.title+' '+s.artist+' '+(s.genre||'')).toLocaleLowerCase('fa').includes(q));
+ const latest=newestFirst(searched).slice(0,4);$('latestTracks').innerHTML='';
+ $('latestSection').style.display=latest.length?'block':'none';latest.forEach(s=>$('latestTracks').append(makeCard(s,'latest')));
+ const genres=[...new Set([...defaultGenres,...songs.map(s=>s.genre||'سایر')])];
+ const bar=$('genreBar');bar.innerHTML='';
+ ['همه',...genres].forEach(g=>{const b=document.createElement('button');b.className='genre-chip'+(activeGenre===g?' active':'');b.textContent=g==='همه'?'همه آهنگ‌ها':g;b.setAttribute('aria-pressed',activeGenre===g?'true':'false');b.onclick=()=>{activeGenre=g;render()};bar.append(b)});
+ const filtered=searched.filter(s=>activeGenre==='همه'||(s.genre||'سایر')===activeGenre);
+ $('count').textContent=filtered.length+' آهنگ';$('tracks').innerHTML='';
+ if(!filtered.length){$('tracks').innerHTML='<div class="empty">'+(q?'نتیجه‌ای برای جست‌وجوی شما پیدا نشد.':(songs.length?'در این دسته هنوز آهنگی اضافه نشده است.':'هنوز آهنگی نیست. از منو، مدیریت آهنگ‌ها را باز کن.'))+'<br>دسته دیگری را امتحان کن.</div>';return}
+ newestFirst(filtered).forEach(s=>$('tracks').append(makeCard(s,'genre')));
+ if(isAdmin())renderAdminList();
+}
+let authMode='login';
+const ADMIN_USER=''; // احراز هویت مدیر در نسخه ایستا قابل امن‌سازی نیست؛ نیازمند بک‌اند است.
+function openAuth(){ $('menuPop').classList.remove('show');$('authBackdrop').classList.add('show'); $('authError').textContent='';$('authError').style.color='#ff9bc5'; $('authUser').value=''; $('authPass').value=''; setAuthMode('login');}
+function closeAuth(){ $('authBackdrop').classList.remove('show'); }
+function setAuthMode(mode){authMode=mode;$('loginTab').classList.toggle('active',mode==='login');$('registerTab').classList.toggle('active',mode==='register');$('authTitle').textContent=mode==='login'?'ورود به MusicHub':'ساخت حساب کاربری';$('authSubmit').textContent=mode==='login'?'ورود':'ثبت‌نام';$('authPass').autocomplete=mode==='login'?'current-password':'new-password';$('authError').textContent='';$('authError').style.color='#ff9bc5';}
+$('adminToggle').onclick=()=>{
+ if(localStorage.getItem('mh_role')){
+  if(!confirm('از حساب کاربری خارج می‌شوی. ادامه می‌دهی؟'))return;
+  localStorage.removeItem('mh_role');localStorage.removeItem('mh_name');localStorage.removeItem('mh_session');
+  closePages();$('menuAdmin').style.display='none';updateAccountButton();render();
+  notify('خروج موفق','با موفقیت از حساب کاربری خارج شدی.','↗');return;
+ }
+ openAuth();
+};
+$('authClose').onclick=closeAuth;
+$('authBackdrop').addEventListener('click',e=>{if(e.target===$('authBackdrop'))closeAuth()});
+$('loginTab').onclick=()=>setAuthMode('login');$('registerTab').onclick=()=>setAuthMode('register');
+function completeLogin(role,name){
+ localStorage.setItem('mh_role',role);localStorage.setItem('mh_name',name);
+ closePages();$('menuAdmin').style.display=isAdmin()?'block':'none';updateAccountButton();render();closeAuth();
+ notify(role==='admin'?'خوش آمدی مدیر':'خوش آمدی '+name,'ورود با موفقیت انجام شد. از شنیدن موسیقی لذت ببر ✨','♫');
+}
+async function submitAuth(){
+ const email=$('authUser').value.trim().toLowerCase(),password=$('authPass').value,err=t=>{$('authError').textContent=t};
+ if(!email.includes('@')||!password)return err('ایمیل و رمز عبور را وارد کن.');
+ const reg=authMode==='register';
+ if(reg&&password.length<6)return err('رمز حداقل ۶ کاراکتر باشد.');
+ try{
+  const d=await call(reg?'/auth/v1/signup':'/auth/v1/token?grant_type=password',jsonBody({email,password}));
+  if(!d.access_token)return err('ثبت شد؛ ایمیلت را تأیید کن و بعد وارد شو.');
+  setSession(d);const a=await api('/rest/v1/admins?select=user_id');
+  completeLogin(a.length?'admin':'user',email.split('@')[0]);
+  if(reg)setTimeout(startTour,900);
+ }catch(e){err(!e.status?'ارتباط با سرور برقرار نشد.':reg?'ثبت‌نام انجام نشد؛ شاید این ایمیل قبلاً ثبت شده.':'ایمیل یا رمز عبور اشتباه است.')}
+}
+$('authSubmit').onclick=submitAuth;
+$('authPass').addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth()});
+let editingSongId=null;
+function showAdminView(view){
+ $('manageView').style.display=view==='manage'?'block':'none';$('adminFormWrap').classList.toggle('show',view==='add'||view==='edit');
+ $('manageTab').classList.toggle('active',view==='manage');$('addTab').classList.toggle('active',view==='add');$('addTab').textContent=view==='edit'?'✎ در حال ویرایش':'＋ افزودن آهنگ';$('add').textContent=view==='edit'?'ذخیره تغییرات':'＋ افزودن آهنگ به سایت';
+}
+function renderAdminList(){
+ if(!$('adminList'))return;
+ const q=($('adminSearch').value||'').trim().toLocaleLowerCase('fa');
+ const list=newestFirst(songs).filter(s=>(s.title+' '+s.artist+' '+(s.genre||'')).toLocaleLowerCase('fa').includes(q));
+ $('adminList').innerHTML='';
+ if(!list.length){$('adminList').innerHTML='<div class="empty">آهنگی با این مشخصات پیدا نشد.</div>';return}
+ list.forEach(song=>{
+  const row=document.createElement('div');row.className='admin-song';
+  const info=document.createElement('div');info.className='admin-song-info';
+  const title=document.createElement('strong');title.textContent=song.title;
+  const sub=document.createElement('small');sub.textContent=(song.artist||'')+' · '+(song.genre||'سایر');info.append(title,sub);
+  const actions=document.createElement('div');actions.className='admin-song-actions';
+  const edit=document.createElement('button');edit.textContent='✎ ویرایش';edit.onclick=()=>beginEdit(song.id);
+  const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>deleteSong(song.id);
+  actions.append(edit,del);row.append(info,actions);$('adminList').append(row);
+ });
+}
+async function deleteSong(id){
+ if(!isAdmin())return;
+ const song=songs.find(x=>x.id===id);if(!song)return;
+ if(!confirm('آهنگ «'+song.title+'» حذف شود؟ این کار قابل بازگشت نیست.'))return;
+ try{await removeSong(id);songs=songs.filter(x=>x.id!==id);render();renderAdminList();notify('آهنگ حذف شد','آهنگ از کتابخانه حذف شد.','✓')}
+ catch(e){notify('حذف انجام نشد','ارتباط با سرور با خطا روبه‌رو شد.','!')}
+}
+function resetSongForm(){editingSongId=null;$('title').value='';$('artist').value='';$('genre').value='هیپ‌هاپ';$('full').value='';$('coverFile').value='';$('add').textContent='＋ افزودن آهنگ به سایت';$('cancelEdit').style.display='none';$('formIntro').textContent='اطلاعات آهنگ و فایل‌ها را وارد کن.';[['coverFileName','انتخاب تصویر کاور'],['fullFileName','انتخاب فایل آهنگ']].forEach(([id,label])=>$(id).textContent=label);}
+function beginEdit(id){
+ if(!isAdmin())return;
+ const song=songs.find(x=>x.id===id);if(!song)return;
+ editingSongId=id;$('title').value=song.title;$('artist').value=song.artist;$('genre').value=song.genre||'سایر';$('full').value='';$('coverFile').value='';[['coverFileName','انتخاب تصویر جدید (اختیاری)'],['fullFileName','جایگزینی فایل آهنگ (اختیاری)']].forEach(([id,label])=>$(id).textContent=label);
+ $('add').textContent='ذخیره تغییرات';$('cancelEdit').style.display='block';$('formIntro').textContent='در حال ویرایش «'+song.title+'». فایل‌هایی که انتخاب نکنی، نسخه قبلی حفظ می‌شود.';
+ showAdminView('edit');$('adminFormWrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+['coverFile','full'].forEach(id=>$(id).addEventListener('change',()=>{const f=$(id).files[0],el=$(id+'Name');if(el)el.textContent=f?f.name:(id==='coverFile'?'انتخاب تصویر کاور':'انتخاب فایل آهنگ')}));
+$('add').onclick=async()=>{
+ if(!isAdmin()){notify('دسترسی محدود','برای مدیریت باید با حساب مدیر وارد شوی.','!');return}
+ const title=$('title').value.trim(),artist=$('artist').value.trim(),full=$('full').files[0],cover=$('coverFile').files[0];
+ if(!title||!artist){notify('اطلاعات ناقص است','نام آهنگ و نام خواننده را وارد کن.','!');return}
+ const old=editingSongId?songs.find(x=>x.id===editingSongId):null;
+ if(!old&&!full){notify('فایل‌ها لازم هستند','برای آهنگ جدید فایل آهنگ را انتخاب کن.','!');return}
+ $('add').disabled=true;
+ try{const song=await saveSong({title,artist,genre:$('genre').value,full,cover},old);if(old){songs=songs.map(x=>x.id===old.id?song:x);notify('تغییرات ذخیره شد','اطلاعات آهنگ به‌روزرسانی شد.','✓')}else{songs.unshift(song);notify('آهنگ اضافه شد','آهنگ برای همه منتشر شد.','♫')}
+ resetSongForm();render();renderAdminList();showAdminView('manage');}
+ catch(e){notify('ذخیره‌سازی ناموفق','اتصال، حجم فایل (حداکثر ۵۰ مگابایت) و ورود مدیر را بررسی کن.','!')}
+ finally{$('add').disabled=false}
+};
+function closePages(){document.body.classList.remove('library-page','admin-page');$('libraryPage').classList.remove('show');$('adminPage').classList.remove('show');$('menuPop').classList.remove('show')}
+function openLibraryPage(){if(!localStorage.getItem('mh_role')){notify('ورود لازم است','برای استفاده از کتابخانه شخصی وارد حساب کاربری شو.','!');openAuth();return}closePages();document.body.classList.add('library-page');$('libraryPage').classList.add('show');renderLibrary();window.scrollTo({top:0,behavior:'smooth'})}
+function openAdminPage(){if(!isAdmin())return;closePages();document.body.classList.add('admin-page');$('adminPage').classList.add('show');showAdminView('manage');renderAdminList();window.scrollTo({top:0,behavior:'smooth'})}
+$('menuToggle').onclick=()=>{$('menuPop').classList.toggle('show')};$('menuHome').onclick=()=>{closePages();window.scrollTo({top:0,behavior:'smooth'})};$('menuLibrary').onclick=openLibraryPage;$('menuAdmin').onclick=openAdminPage;$('libraryBack').onclick=()=>{closePages();window.scrollTo({top:0,behavior:'smooth'})};$('adminBack').onclick=()=>{closePages();window.scrollTo({top:0,behavior:'smooth'})};$('adminClose').onclick=closePages;$('librarySearch').addEventListener('input',renderLibrary);$('libraryPlayAll').onclick=async()=>{const list=(await loadOffline()).sort((a,b)=>b.savedAt-a.savedAt);if(list.length)startQueue(list,0,true);else notify('کتابخانه خالی است','ابتدا آهنگ ذخیره کن.','!')};
+$('libraryShuffle').onclick=async()=>{const list=await loadOffline();if(!list.length){notify('کتابخانه خالی است','ابتدا آهنگ ذخیره کن.','!');return}const shuffled=[...list].sort(()=>Math.random()-.5);startQueue(shuffled,0,true);notify('پخش تصادفی','آهنگ‌ها به ترتیب تصادفی پخش می‌شوند.','⤨')};
+$('nextTrack').onclick=()=>{if(queue.length>1)playAt(qi+1);else notify('پایان فهرست','آهنگ دیگری در صف پخش نیست.','♫')};
+$('prevTrack').onclick=()=>{if($('audio').currentTime>3||queue.length<2)$('audio').currentTime=0;else playAt(qi-1)};
+$('audio').addEventListener('ended',()=>{if(queue.length>1)playAt(qi+1)});
+$('manageTab').onclick=()=>showAdminView('manage');$('addTab').onclick=()=>{resetSongForm();showAdminView('add')};$('cancelEdit').onclick=()=>{resetSongForm();showAdminView('manage')};$('adminSearch').addEventListener('input',renderAdminList);
+$('search').addEventListener('input',render);$('reset').onclick=()=>{$('search').value='';render()};
+
+function fmtTime(sec){if(!isFinite(sec))return '۰:۰۰';let m=Math.floor(sec/60),s=Math.floor(sec%60);return m+':'+String(s).padStart(2,'0')}
+function syncPlayer(){
+ const a=$('audio'),d=a.duration||0,t=a.currentTime||0;
+ $('currentTime').textContent=fmtTime(t);$('duration').textContent=fmtTime(d);
+ const v=d?Math.round(t/d*1000):0;$('seek').value=v;$('seek').style.setProperty('--progress',(v/10)+'%');
+ $('togglePlay').textContent=a.paused?'▶':'Ⅱ';
+}
+$('togglePlay').onclick=()=>{const a=$('audio');if(!a.src)return;if(a.paused)a.play().catch(()=>{});else a.pause()};
+$('restart').onclick=()=>{const a=$('audio');a.currentTime=0;if(a.paused)a.play().catch(()=>{})};
+$('closePlayer').onclick=()=>{$('audio').pause();$('player').classList.remove('active')};
+$('seek').addEventListener('input',()=>{const a=$('audio');if(a.duration)a.currentTime=(Number($('seek').value)/1000)*a.duration});
+['timeupdate','durationchange','loadedmetadata','play','pause','ended','seeking'].forEach(ev=>$('audio').addEventListener(ev,syncPlayer));
+
+document.addEventListener('click',e=>{if(!e.target.closest('.menu-wrap'))$('menuPop').classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAuth();$('menuPop').classList.remove('show')}});
+// جلوگیری از باز شدن منوی عکس و کشیدن/انتخاب کاورها در مرورگر
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.cover,.mini-cover'))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target.closest('.cover,.mini-cover'))e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(e.target.closest('.cover,.mini-cover'))e.preventDefault()});
+if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('nexttrack',()=>$('nextTrack').click());navigator.mediaSession.setActionHandler('previoustrack',()=>$('prevTrack').click())}
+updateAccountButton();
+$('menuAdmin').style.display=isAdmin()?'block':'none';$('admin').classList.remove('show');
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+(async()=>{if(localStorage.getItem('mh_role')&&!getSession()){['mh_role','mh_name'].forEach(k=>localStorage.removeItem(k));$('menuAdmin').style.display='none';updateAccountButton()}try{songs=await loadSongs();songs.forEach(s=>{if(s.genre==='آر앤‌بی')s.genre='آراندبی'});render()}catch(e){$('tracks').innerHTML='<div class="empty">مرورگر اجازه ذخیره‌سازی محلی را نداده است. فایل را با Chrome باز کن.</div>'}})();
+/* ===== theme + language ===== */
+const EN={"فایل آهنگ":"Song file","انتخاب فایل آهنگ":"Choose song file","جایگزینی فایل آهنگ (اختیاری)":"Replace song file (optional)","برای آهنگ جدید فایل آهنگ را انتخاب کن.":"Choose the song file.","❓ آموزش": "❓ Guide", "بعدی": "Next", "فهمیدم": "Got it", "رد کردن": "Skip", "آهنگ پیدا کن": "Find a song", "اسم آهنگ یا خواننده را اینجا بنویس.": "Type a song or artist name here.", "پخش آنلاین": "Play online", "با این دکمه آهنگ پخش می‌شود. اگر هنوز آهنگی نیست، بعد از اضافه‌شدن اینجا می‌آید.": "This button plays a song. Songs appear here once added.", "ذخیره در کتابخانه": "Save to library", "دکمه ＋ آهنگ را برای گوش دادن بدون اینترنت ذخیره می‌کند.": "The ＋ button saves a song for offline listening.", "منو": "Menu", "کتابخانه من، تم، زبان و همین آموزش داخل منو هستند.": "My library, themes, language and this guide are in the menu.", "پلیر بزرگ": "Full player", "هنگام پخش، روی نوار پلیر پایین بزن تا تمام‌صفحه شود.": "While playing, tap the bottom player to make it full screen.","🌊 اقیانوس":"🌊 Ocean","🌅 غروب":"🌅 Sunset","🌿 زمردی":"🌿 Emerald","🌸 شکوفه":"🌸 Sakura","کوچک کردن پلیر":"Minimize player","تکرار آهنگ":"Repeat song","ثبت‌نام":"Sign up","حساب فقط روی همین دستگاه ذخیره می‌شود.":"The account is stored on this device only.","این نام کاربری قابل ثبت‌نام نیست.":"This username is not allowed.","نام کاربری حداقل ۳ و رمز حداقل ۶ کاراکتر باشد.":"Username needs 3+ characters, password 6+.","این نام کاربری قبلاً ثبت شده است.":"This username is taken.","ابتدا وارد حساب شو":"Please log in","برای ساخت کتابخانه شخصی وارد حساب کاربری شو.":"Log in to build your library.","ورود لازم است":"Login required","برای استفاده از کتابخانه شخصی وارد حساب کاربری شو.":"Log in to use your library.","مدیر":"Admin","منو": "Menu", "بستن منو": "Close menu", "باز کردن منو": "Open menu", "ورود / ثبت‌نام": "Log in / Sign up", "⌂　صفحه اصلی": "⌂ Home", "♫　کتابخانه من": "♫ My library", "⚙　مدیریت آهنگ‌ها": "⚙ Manage songs", "ظاهر برنامه": "Appearance", "🌙 تیره": "🌙 Dark", "☀️ روشن": "☀️ Light", "💜 بنفش": "💜 Violet", "موسیقی موردعلاقه‌ات": "Your favorite music", "همین‌جاست.": "is right here.", "آهنگ‌ها را کشف کن، آنلاین گوش بده و نسخه کامل را رایگان دریافت کن.": "Discover songs, play online and get the full version free.", "نام آهنگ یا خواننده را جست‌وجو کن...": "Search song or artist...", "پاک‌کردن": "Clear", "← بازگشت": "Back", "کتابخانه من": "My library", "موسیقی‌های ذخیره‌شده روی این دستگاه": "Music saved on this device", "موسیقی‌های من": "My music", "همیشه همراهت؛ حتی بدون اینترنت": "Always with you, even offline", "ذخیره‌شده در این دستگاه": "Saved on this device", "▶ پخش همه": "▶ Play all", "⤨ پخش تصادفی": "⤨ Shuffle", "جست‌وجو در کتابخانه...": "Search library...", "همه آهنگ‌ها": "All songs", "ذخیره‌شده‌ها": "Saved", "✨ تازه‌های موسیقی": "✨ New music", "جدیدترین اضافه‌شده‌ها": "Recently added", "🎧 کشف موسیقی": "🎧 Discover", "مدیریت سایت": "Site admin", "پنل اختصاصی مدیر MusicHub": "MusicHub admin panel", "مدیریت MusicHub": "Manage MusicHub", "آهنگ‌ها را جست‌وجو کن، ویرایش کن یا از کتابخانه حذف کن.": "Search, edit or delete songs.", "بستن ×": "Close ×", "♫ مدیریت آهنگ‌ها": "♫ Songs", "＋ افزودن آهنگ": "＋ Add song", "✎ در حال ویرایش": "✎ Editing", "جست‌وجوی آهنگ یا خواننده...": "Search song or artist...", "اطلاعات آهنگ و فایل‌های آن را وارد کن. کاور و فایل‌ها قابل جایگزینی هستند.": "Enter song details and files. They can be replaced later.", "اطلاعات آهنگ و فایل‌ها را وارد کن.": "Enter song details and files.", "نام آهنگ": "Song title", "مثلاً شب‌های تهران": "e.g. Tehran Nights", "نام خواننده": "Artist name", "سبک موسیقی": "Genre", "کاور آهنگ (اختیاری؛ در ویرایش خالی بگذاری کاور قبلی می‌ماند)": "Cover (optional; leave empty to keep the old one)", "انتخاب تصویر کاور": "Choose cover image", "تصویر": "Image", "فایل پخش آنلاین": "Online file", "انتخاب فایل پخش آنلاین": "Choose online file", "صوتی": "Audio", "فایل کامل برای دانلود و ذخیره آفلاین": "Full file for download and offline", "انتخاب فایل آهنگ": "Choose full song file", "＋ افزودن آهنگ به سایت": "＋ Add song", "لغو ویرایش": "Cancel editing", "ذخیره تغییرات": "Save changes", "انتخاب تصویر جدید (اختیاری)": "New image (optional)", "جایگزینی فایل پخش آنلاین (اختیاری)": "Replace online file (optional)", "جایگزینی فایل آهنگ (اختیاری)": "Replace full file (optional)", "✎ ویرایش": "✎ Edit", "حذف": "Delete", "MusicHub • نسخه آزمایشی مرورگر": "MusicHub • browser beta", "ورود به MusicHub": "Log in to MusicHub", "ساخت حساب کاربری": "Create account", "بستن": "Close", "ورود": "Log in", "ثبت‌نام کاربر": "Sign up", "ثبت‌نام (نیازمند سرور)": "Sign up (needs server)", "نام کاربری": "Username", "رمز عبور": "Password", "این نسخه فقط ذخیره‌سازی محلی دارد و ورود/ثبت‌نام آن امنیت واقعی حساب کاربری را فراهم نمی‌کند. برای انتشار عمومی باید احراز هویت سمت سرور پیاده‌سازی شود.": "This version stores data locally only. A public release needs server-side authentication.", "ثبت‌نام امن در نسخه بدون سرور ممکن نیست. برای فعال‌سازی حساب‌ها به بک‌اند نیاز است.": "Secure sign-up needs a backend server.", "نام کاربری و رمز عبور را وارد کن.": "Enter username and password.", "نام کاربری یا رمز عبور اشتباه است.": "Wrong username or password.", "یک آهنگ انتخاب کن": "Pick a song", "در حال آماده‌سازی پخش": "Getting ready", "آهنگ قبلی": "Previous", "از ابتدا": "Restart", "آهنگ بعدی": "Next", "پخش یا توقف": "Play or pause", "بستن پلیر": "Close player", "موقعیت پخش": "Seek", "پخش‌کننده موسیقی": "Music player", "▶ پخش آنلاین": "▶ Play online", "دانلود": "Download", "افزودن به کتابخانه": "Add to library", "پخش آفلاین": "Play offline", "حذف از کتابخانه": "Remove from library", "آفلاین": "offline", "هیپ‌هاپ": "Hip-hop", "رپ": "Rap", "جاز": "Jazz", "پاپ": "Pop", "راک": "Rock", "الکترونیک": "Electronic", "آراندبی": "R&B", "کلاسیک": "Classical", "سنتی": "Traditional", "سایر": "Other", "نتیجه‌ای برای جست‌وجوی شما پیدا نشد.": "No results for your search.", "در این دسته هنوز آهنگی اضافه نشده است.": "No songs in this genre yet.", "هنوز آهنگی نیست. از منو، مدیریت آهنگ‌ها را باز کن.": "No songs yet. Open Manage songs from the menu.", "کتابخانه‌ات هنوز خالی است.": "Your library is empty.", "از کارت آهنگ‌ها گزینه «کتابخانه من» را بزن تا آهنگ روی دستگاه ذخیره شود.": "Tap ＋ on a song to save it on this device.", "نتیجه‌ای پیدا نشد.": "No results.", "دسته دیگری را امتحان کن.": "Try another genre.", "آهنگی با این مشخصات پیدا نشد.": "No matching songs.", "بارگذاری کتابخانه با خطا روبه‌رو شد.": "Could not load the library.", "مرورگر اجازه ذخیره‌سازی محلی را نداده است. فایل را با Chrome باز کن.": "Local storage is blocked. Open in Chrome.", "این آهنگ از کتابخانه آفلاین حذف شود؟": "Remove this song from your offline library?", "از حساب کاربری خارج می‌شوی. ادامه می‌دهی؟": "Log out?", "ذخیره شد": "Saved", "این آهنگ روی همین دستگاه برای پخش آفلاین آماده است.": "Ready to play offline.", "ذخیره نشد": "Not saved", "فایل کامل این آهنگ موجود نیست یا فضای دستگاه کافی نیست.": "Full file missing or not enough space.", "فایل در دسترس نیست": "File unavailable", "فایل کامل این آهنگ پیدا نشد.": "Full file not found.", "حذف شد": "Removed", "آهنگ از کتابخانه شخصی حذف شد.": "Removed from your library.", "آهنگ حذف شد": "Song deleted", "آهنگ از کتابخانه حذف شد.": "The song was deleted.", "حذف انجام نشد": "Delete failed", "ذخیره‌سازی مرورگر با خطا روبه‌رو شد.": "Browser storage error.", "پخش انجام نشد": "Playback failed", "فرمت فایل صوتی در این مرورگر پشتیبانی نمی‌شود.": "This audio format is not supported.", "خوش آمدی": "Welcome", "ورود با موفقیت انجام شد. از شنیدن موسیقی لذت ببر ✨": "Logged in. Enjoy the music ✨", "خروج موفق": "Logged out", "با موفقیت از حساب کاربری خارج شدی.": "You have logged out.", "اطلاعات ناقص است": "Missing details", "نام آهنگ و نام خواننده را وارد کن.": "Enter title and artist.", "فایل‌ها لازم هستند": "Files required", "برای آهنگ جدید فایل آهنگ را انتخاب کن.": "Choose both online and full files.", "تغییرات ذخیره شد": "Changes saved", "اطلاعات آهنگ با موفقیت به‌روزرسانی شد.": "Song updated.", "آهنگ اضافه شد": "Song added", "آهنگ با موفقیت به کتابخانه اضافه شد.": "The song was added.", "ذخیره‌سازی ناموفق": "Save failed", "فضای خالی دستگاه و دسترسی مرورگر را بررسی کن.": "Check free space and browser permissions.", "کتابخانه خالی است": "Library is empty", "ابتدا آهنگ ذخیره کن.": "Save a song first.", "پخش تصادفی": "Shuffle", "آهنگ‌ها به ترتیب تصادفی پخش می‌شوند.": "Playing in random order.", "پایان فهرست": "End of list", "آهنگ دیگری در صف پخش نیست.": "Nothing else in the queue."};
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let lang=store.get('mh_lang')||'fa';
+function tr(s){
+ if(lang!=='en')return s;const k=s.trim();if(!k)return s;
+ if(EN[k])return s.replace(k,EN[k]);
+ let m;
+ if(m=k.match(/^([۰-۹0-9]+) آهنگ$/))return m[1].replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c))+' songs';
+ if(m=k.match(/^آهنگ «(.*)» حذف شود؟/))return 'Delete “'+m[1]+'”? This cannot be undone.';
+ if(m=k.match(/^در حال ویرایش «(.*)»/))return 'Editing “'+m[1]+'”. Unchanged files are kept.';
+ if(m=k.match(/^خوش آمدی (.*)$/))return 'Welcome '+m[1];
+ if(k.includes(' · '))return k.split(' · ').map(p=>EN[p]||(p==='خروج'?'Log out':p)).join(' · ');
+ return s;
+}
+const originals=new WeakMap();
+function put(node,key,cur,set){let o=originals.get(node)||{};originals.set(node,o);let e=o[key];if(!e||cur!==e.out)e={src:cur};e.out=tr(e.src);o[key]=e;if(e.out!==cur)set(e.out)}
+const watch={subtree:true,childList:true,characterData:true};
+function translate(){
+ observer.disconnect();
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){if(n.parentElement.closest('script,.meta strong,.meta small,.library-row-info strong,.admin-song-info strong,#now'))continue;const t=n;put(t,'text',t.nodeValue,v=>t.nodeValue=v)}
+ document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>['placeholder','title','aria-label'].forEach(a=>{if(el.hasAttribute(a))put(el,a,el.getAttribute(a),v=>el.setAttribute(a,v))}));
+ observer.observe(document.body,watch);
+}
+const observer=new MutationObserver(translate);
+function setLang(l){lang=l;store.set('mh_lang',l);document.documentElement.lang=l;document.documentElement.dir=l==='fa'?'rtl':'ltr';document.querySelectorAll('#langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));translate()}
+function setTheme(t){document.documentElement.dataset.theme=t;store.set('mh_theme',t);document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();document.querySelectorAll('#themes button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(nowMedia)mediaInfo(nowMedia.title,nowMedia.artist,nowMedia.cover)}
+document.querySelectorAll('#genre option').forEach(o=>o.value=o.textContent);
+document.querySelectorAll('#themes button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
+document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+const askFa=window.confirm.bind(window);window.confirm=m=>askFa(tr(m));
+$('menuClose').onclick=()=>$('menuPop').classList.remove('show');
+$('menuHome').addEventListener('click',()=>$('menuPop').classList.remove('show'));
+setTheme(store.get('mh_theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+setLang(lang);
+/* ===== full player + lock screen ===== */
+const P=$('player'),au=$('audio');
+function expand(){if(P.classList.contains('full'))return;P.classList.add('full');document.body.style.overflow='hidden';history.pushState({player:1},'')}
+function collapse(){P.classList.remove('full');document.body.style.overflow=''}
+function shrink(){if(history.state&&history.state.player)history.back();else collapse()}
+addEventListener('popstate',collapse);
+document.querySelector('.track-now').onclick=expand;$('shrink').onclick=shrink;
+$('closePlayer').addEventListener('click',shrink);
+let startY=null;$('miniCover').addEventListener('touchstart',e=>startY=e.touches[0].clientY,{passive:true});$('miniCover').addEventListener('touchend',e=>{if(startY!==null&&e.changedTouches[0].clientY-startY>80&&P.classList.contains('full'))shrink();startY=null});
+$('repeat').onclick=()=>{au.loop=!au.loop;$('repeat').setAttribute('aria-pressed',au.loop)};
+if('mediaSession' in navigator){
+ const ms=navigator.mediaSession,on=(a,f)=>{try{ms.setActionHandler(a,f)}catch{}};
+ on('play',()=>au.play());on('pause',()=>au.pause());
+ on('seekto',e=>{au.currentTime=e.seekTime});
+ ['play','pause','loadedmetadata','seeked','ratechange'].forEach(ev=>au.addEventListener(ev,()=>{ms.playbackState=au.paused?'paused':'playing';if(isFinite(au.duration)&&au.duration>0)try{ms.setPositionState({duration:au.duration,position:Math.min(au.currentTime,au.duration),playbackRate:au.playbackRate})}catch{}}));
+}
+/* ===== first-run guide ===== */
+const STEPS=[["#search", "آهنگ پیدا کن", "اسم آهنگ یا خواننده را اینجا بنویس."], ["#tracks .play", "پخش آنلاین", "با این دکمه آهنگ پخش می‌شود. اگر هنوز آهنگی نیست، بعد از اضافه‌شدن اینجا می‌آید."], ["#tracks .save-offline", "ذخیره در کتابخانه", "دکمه ＋ آهنگ را برای گوش دادن بدون اینترنت ذخیره می‌کند."], ["#menuToggle", "منو", "کتابخانه من، تم، زبان و همین آموزش داخل منو هستند."], ["", "پلیر بزرگ", "هنگام پخش، روی نوار پلیر پایین بزن تا تمام‌صفحه شود."]];let step=0;
+function showStep(){
+ const [sel,t,x]=STEPS[step],el=sel&&document.querySelector(sel),spot=$('spot'),tip=$('tip');
+ $('tourTitle').textContent=t;$('tourText').textContent=x;$('tourStep').textContent=(step+1)+' / '+STEPS.length;$('tourNext').textContent=step===STEPS.length-1?'فهمیدم':'بعدی';
+ if(el)el.scrollIntoView({block:'center',behavior:'instant'});
+ const r=el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/3,width:0,height:0};
+ Object.assign(spot.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:r.height+12+'px'});
+ const below=r.top<innerHeight/2;tip.style.top=below?r.top+r.height+20+'px':'auto';tip.style.bottom=below?'auto':innerHeight-r.top+20+'px';
+}
+function startTour(){closePages();shrink();$('search').value='';activeGenre='همه';render();step=0;$('tour').classList.add('show');showStep();$('tourNext').focus()}
+function endTour(){$('tour').classList.remove('show');window.scrollTo(0,0)}
+$('tourNext').onclick=()=>{if(++step<STEPS.length)showStep();else endTour()};$('tourSkip').onclick=endTour;$('menuGuide').onclick=startTour;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')endTour()});addEventListener('resize',()=>{if($('tour').classList.contains('show'))showStep()});
+</script>
+</body></html>

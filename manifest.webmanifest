@@ -1,0 +1,12 @@
+{
+  "name": "MusicHub",
+  "short_name": "MusicHub",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090912",
+  "theme_color": "#090912",
+  "description": "پخش و کشف موسیقی با کتابخانه آفلاین"
+}
