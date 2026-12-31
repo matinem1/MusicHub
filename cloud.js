@@ -51,6 +51,19 @@
     $('authError').textContent = message;
     $('authError').style.color = '#ff9bc5';
   };
+  function authErrorMessage(error, registering) {
+    const messages = {
+      over_email_send_rate_limit: 'ارسال ایمیل موقتاً به سقف مجاز رسیده؛ بعداً دوباره تلاش کن یا در Supabase تأیید ایمیل را خاموش کن.',
+      email_address_not_authorized: 'ارسال ایمیل از پروژهٔ Supabase تنظیم نشده؛ تأیید ایمیل را خاموش کن یا SMTP تنظیم کن.',
+      user_already_exists: 'این ایمیل قبلاً ثبت شده؛ از بخش ورود استفاده کن.',
+      email_not_confirmed: 'ایمیل تأیید نشده؛ لینک تأیید را باز کن.',
+      invalid_credentials: 'ایمیل یا رمز عبور اشتباه است.',
+      email_address_invalid: 'آدرس ایمیل معتبر نیست.',
+      signup_disabled: 'ثبت‌نام در تنظیمات Supabase غیرفعال است.',
+      weak_password: 'رمز عبور شرایط امنیتی Supabase را ندارد؛ رمز دیگری انتخاب کن.'
+    };
+    return messages[error.code] || `${registering ? 'ثبت‌نام' : 'ورود'} انجام نشد: ${error.message || 'خطای نامشخص'}`;
+  }
   async function requireAdmin() {
     const { data, error } = await needClient().rpc('is_admin');
     if (error) throw error;
@@ -180,19 +193,33 @@
       const result = registering
         ? await needClient().auth.signUp({ email, password })
         : await needClient().auth.signInWithPassword({ email, password });
-      if (result.error) throw result.error;
+      if (result.error) {
+        showAuthError(authErrorMessage(result.error, registering));
+        return;
+      }
       if (!result.data.session) {
         showAuthError('لینک تأیید را در ایمیلت باز کن و بعد وارد شو.');
         return;
       }
 
-      const { data: admin, error } = await needClient().rpc('is_admin');
-      if (error) throw error;
       localStorage.setItem('mh_session', 'supabase-auth');
+      let admin = false;
+      let adminCheckError = null;
+      try {
+        const result = await needClient().rpc('is_admin');
+        if (result.error) throw result.error;
+        admin = result.data === true;
+      } catch (error) {
+        adminCheckError = error;
+        console.error('Could not check admin role:', error);
+      }
       completeLogin(admin ? 'admin' : 'user', email.split('@')[0]);
+      if (adminCheckError) {
+        notify('حساب وارد شد', 'بررسی دسترسی مدیر انجام نشد؛ اجرای database.sql در Supabase را بررسی کن.', '!');
+      }
       if (registering) setTimeout(startTour, 900);
     } catch (error) {
-      showAuthError(registering ? 'ثبت‌نام انجام نشد. ایمیل را بررسی کن.' : 'ایمیل یا رمز عبور اشتباه است.');
+      showAuthError(authErrorMessage(error, registering));
       console.error('Authentication failed:', error);
     }
   };
@@ -225,8 +252,14 @@
       const { data: sessionData, error: sessionError } = await needClient().auth.getSession();
       if (sessionError) throw sessionError;
       if (sessionData.session) {
-        const { data: admin, error } = await needClient().rpc('is_admin');
-        if (error) throw error;
+        let admin = false;
+        try {
+          const result = await needClient().rpc('is_admin');
+          if (result.error) throw result.error;
+          admin = result.data === true;
+        } catch (error) {
+          console.error('Could not check admin role during startup:', error);
+        }
         const email = sessionData.session.user.email || '';
         localStorage.setItem('mh_session', 'supabase-auth');
         localStorage.setItem('mh_role', admin ? 'admin' : 'user');
