@@ -1,6 +1,33 @@
 (() => {
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const client = window.supabase && typeof window.supabase.createClient === 'function' && SUPABASE_URL && SUPABASE_KEY
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null;
   const bucket = 'music';
+  const localUrl = url;
+  const localMediaInfo = mediaInfo;
+  const localSaveOffline = saveOffline;
+
+  function needClient() {
+    if (!client) throw new Error('Supabase is not configured.');
+    return client;
+  }
+
+  async function getBlob(source) {
+    if (typeof source !== 'string') return source;
+    const response = await fetch(source);
+    if (!response.ok) throw new Error(`Could not download media: ${response.status}`);
+    return response.blob();
+  }
+
+  url = source => typeof source === 'string' ? source : localUrl(source);
+  mediaInfo = async (title, artist, cover) =>
+    localMediaInfo(title, artist, await getBlob(cover).catch(() => null));
+  saveOffline = async song => localSaveOffline({
+    ...song,
+    full: await getBlob(song.full),
+    cover: await getBlob(song.cover).catch(() => null)
+  });
+
   const publicFileUrl = path => path ? client.storage.from(bucket).getPublicUrl(path).data.publicUrl : null;
   const storedPath = value => {
     if (!value) return null;
@@ -25,7 +52,7 @@
     $('authError').style.color = '#ff9bc5';
   };
   async function requireAdmin() {
-    const { data, error } = await client.rpc('is_admin');
+    const { data, error } = await needClient().rpc('is_admin');
     if (error) throw error;
     if (!data) throw new Error('admin-required');
   }
@@ -37,8 +64,29 @@
   }
 
   loadSongs = async function () {
-    const { data, error } = await client.from('songs').select('*').order('created_at', { ascending: false });
-    if (error) throw error;
+    let data;
+    try {
+      const result = await needClient().from('songs').select('*').order('created_at', { ascending: false });
+      const { error } = result;
+      if (error) throw error;
+      data = result.data;
+    } catch (error) {
+      console.error('Could not load songs from Supabase:', error);
+      const cached = localStorage.getItem('mh_songs');
+      if (cached) {
+        try {
+          return JSON.parse(cached).map(toSong);
+        } catch (cacheError) {
+          console.error('Could not read the cached song list:', cacheError);
+        }
+      }
+      throw error;
+    }
+    try {
+      localStorage.setItem('mh_songs', JSON.stringify(data));
+    } catch (cacheError) {
+      console.warn('Could not cache the song list:', cacheError);
+    }
     return data.map(toSong);
   };
 
@@ -54,9 +102,9 @@
       created_at: Number(song.createdAt)
     };
     try {
-      if (song.full instanceof File) {
+      if (typeof File !== 'undefined' && song.full instanceof File) {
         const path = `${crypto.randomUUID()}-${song.full.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-        const { error } = await client.storage.from(bucket).upload(path, song.full, { contentType: song.full.type || 'application/octet-stream' });
+        const { error } = await needClient().storage.from(bucket).upload(path, song.full, { contentType: song.full.type || 'application/octet-stream' });
         if (error) throw error;
         uploaded.push(path);
         row.full_url = publicFileUrl(path);
@@ -66,9 +114,9 @@
         row.full_name = song.fullName || '';
       }
 
-      if (song.cover instanceof File) {
+      if (typeof File !== 'undefined' && song.cover instanceof File) {
         const path = `${crypto.randomUUID()}-${song.cover.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-        const { error } = await client.storage.from(bucket).upload(path, song.cover, { contentType: song.cover.type || 'application/octet-stream' });
+        const { error } = await needClient().storage.from(bucket).upload(path, song.cover, { contentType: song.cover.type || 'application/octet-stream' });
         if (error) throw error;
         uploaded.push(path);
         row.cover_url = publicFileUrl(path);
@@ -76,20 +124,20 @@
         row.cover_url = song.cover;
       }
 
-      const { data, error } = await client.from('songs').upsert(row).select().single();
+      const { data, error } = await needClient().from('songs').upsert(row).select().single();
       if (error) throw error;
 
       const saved = toSong(data);
       Object.assign(song, saved);
       const previous = oldPaths.filter(path => path !== saved.fullPath && path !== saved.coverPath);
       if (previous.length) {
-        const { error: removeError } = await client.storage.from(bucket).remove(previous);
+        const { error: removeError } = await needClient().storage.from(bucket).remove(previous);
         if (removeError) console.error('Could not remove replaced files:', removeError);
       }
       return saved;
     } catch (error) {
       if (uploaded.length) {
-        const { error: cleanupError } = await client.storage.from(bucket).remove(uploaded);
+        const { error: cleanupError } = await needClient().storage.from(bucket).remove(uploaded);
         if (cleanupError) console.error('Could not clean up uploaded files:', cleanupError);
       }
       throw error;
@@ -99,12 +147,12 @@
   removeSong = async function (id) {
     await requireAdmin();
     const song = songs.find(item => item.id === id);
-    const { data, error } = await client.from('songs').delete().eq('id', id).select('id');
+    const { data, error } = await needClient().from('songs').delete().eq('id', id).select('id');
     if (error) throw error;
     if (!data.length) throw new Error('song-not-deleted');
     const paths = [song?.fullPath, song?.coverPath].filter(Boolean);
     if (paths.length) {
-      const { error: storageError } = await client.storage.from(bucket).remove(paths);
+      const { error: storageError } = await needClient().storage.from(bucket).remove(paths);
       if (storageError) console.error('Song row deleted, but its files could not be removed:', storageError);
     }
 
@@ -130,15 +178,15 @@
 
     try {
       const result = registering
-        ? await client.auth.signUp({ email, password })
-        : await client.auth.signInWithPassword({ email, password });
+        ? await needClient().auth.signUp({ email, password })
+        : await needClient().auth.signInWithPassword({ email, password });
       if (result.error) throw result.error;
       if (!result.data.session) {
         showAuthError('لینک تأیید را در ایمیلت باز کن و بعد وارد شو.');
         return;
       }
 
-      const { data: admin, error } = await client.rpc('is_admin');
+      const { data: admin, error } = await needClient().rpc('is_admin');
       if (error) throw error;
       localStorage.setItem('mh_session', 'supabase-auth');
       completeLogin(admin ? 'admin' : 'user', email.split('@')[0]);
@@ -156,7 +204,7 @@
       return;
     }
     if (!confirm('از حساب کاربری خارج می‌شوی. ادامه می‌دهی؟')) return;
-    const { error } = await client.auth.signOut();
+    const { error } = await needClient().auth.signOut();
     if (error) {
       notify('خروج انجام نشد', 'ارتباط با سرور با خطا روبه‌رو شد.', '!');
       console.error('Sign-out failed:', error);
@@ -174,10 +222,10 @@
 
   (async () => {
     try {
-      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      const { data: sessionData, error: sessionError } = await needClient().auth.getSession();
       if (sessionError) throw sessionError;
       if (sessionData.session) {
-        const { data: admin, error } = await client.rpc('is_admin');
+        const { data: admin, error } = await needClient().rpc('is_admin');
         if (error) throw error;
         const email = sessionData.session.user.email || '';
         localStorage.setItem('mh_session', 'supabase-auth');
