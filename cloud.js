@@ -36,24 +36,53 @@ removeSong = async id => {
   if(data && data.length) await cloud.storage.from('music').remove(data.map(f=>id+'/'+f.name));
 };
 submitAuth = async () => {
-  const email = $('authUser').value.trim().toLowerCase(), pass = $('authPass').value, err = t => { $('authError').textContent = t };
+  const email = $('authUser').value.trim().toLowerCase();
+  const pass = $('authPass').value;
+  const err = message => { $('authError').textContent = message };
   if(!email || !pass) return err('ایمیل و رمز عبور را وارد کن.');
-  if(!cloud) return err('اتصال به سرور برقرار نیست.');
+  if(!cloud) return err('اتصال Supabase تنظیم نشده است؛ config.js را بررسی کن.');
   const signUp = authMode === 'register';
   if(signUp && pass.length < 6) return err('رمز حداقل ۶ کاراکتر باشد.');
   $('authSubmit').disabled = true;
   try{
-    const {data,error} = signUp ? await cloud.auth.signUp({email,password:pass}) : await cloud.auth.signInWithPassword({email,password:pass});
+    const {data,error} = signUp
+      ? await cloud.auth.signUp({email,password:pass})
+      : await cloud.auth.signInWithPassword({email,password:pass});
     if(error){
-      const why = {over_email_send_rate_limit:'سقف ارسال ایمیل پر شده. Confirm email را خاموش کن.', email_address_not_authorized:'ارسال ایمیل به این آدرس مجاز نیست. Confirm email را خاموش کن.', user_already_exists:'این ایمیل قبلاً ثبت شده. وارد شو.', email_not_confirmed:'ایمیل هنوز تأیید نشده است.', invalid_credentials:'ایمیل یا رمز عبور اشتباه است.', email_address_invalid:'این آدرس ایمیل پذیرفته نشد. ایمیل واقعی وارد کن.', signup_disabled:'ثبت‌نام در Supabase غیرفعال است.'}[error.code];
-      return err(why || 'خطا: ' + error.message);
+      const why = {
+        over_email_send_rate_limit:'سقف ارسال ایمیل پر شده. Confirm email را خاموش کن.',
+        email_address_not_authorized:'ارسال ایمیل به این آدرس مجاز نیست. Confirm email را خاموش کن.',
+        user_already_exists:'این ایمیل قبلاً ثبت شده. وارد شو.',
+        email_not_confirmed:'ایمیل هنوز تأیید نشده است.',
+        invalid_credentials:'ایمیل یا رمز عبور اشتباه است.',
+        email_address_invalid:'این آدرس ایمیل پذیرفته نشد. ایمیل واقعی وارد کن.',
+        signup_disabled:'ثبت‌نام در Supabase غیرفعال است.'
+      }[error.code];
+      return err(why || 'خطای Supabase: ' + error.message);
     }
-    if(!data.session) return err('لینک تأیید را در ایمیلت باز کن و بعد وارد شو.');
-    const {data:admin} = await cloud.rpc('is_admin');
-    completeLogin(admin === true ? 'admin' : 'user', email);
+    if(!data.session) return err('حساب ثبت شد؛ لینک تأیید را در ایمیلت باز کن و بعد وارد شو.');
+
+    let admin = false;
+    let adminError = null;
+    try{
+      const result = await cloud.rpc('is_admin');
+      if(result.error) throw result.error;
+      admin = result.data === true;
+    }catch(e){
+      adminError = e;
+      console.error('Could not check admin role:', e);
+    }
+    completeLogin(admin ? 'admin' : 'user', email);
+    if(adminError){
+      notify('حساب ساخته شد', 'ورود انجام شد؛ برای دسترسی مدیر اجرای database.sql را در پروژهٔ Supabase بررسی کن.', '!');
+    }
     if(signUp) setTimeout(startTour, 900);
-  }catch(e){ err('اتصال به سرور برقرار نیست.') }
-  finally{ $('authSubmit').disabled = false }
+  }catch(e){
+    console.error('Supabase authentication request failed:', e);
+    err('ارتباط با Supabase ناموفق بود. آدرس پروژه، کلید و دسترسی شبکه را بررسی کن.');
+  }finally{
+    $('authSubmit').disabled = false;
+  }
 };
 $('authSubmit').onclick = () => submitAuth();
 $('adminToggle').addEventListener('click', () => setTimeout(() => { if(cloud && !localStorage.getItem('mh_role')) cloud.auth.signOut({scope:'local'}) }, 0));
